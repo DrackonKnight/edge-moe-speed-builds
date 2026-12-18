@@ -1,5 +1,8 @@
 # Edge MoE Speed Builds
 
+> **Work in progress — ongoing.** This code is actively being built and tested on live hardware; some bugs may exist. See `KNOWN_BUGS_20261218.md` for measured issues. Do not treat older launchers/settings as final.
+
+
 This repository holds the launchers, engine wrappers, agent harnesses, benchmarks and measurement notes built to run large local AI models quickly on three everyday consumer devices: an ASUS laptop with a 4 GB graphics card, an 8 GB MacBook Neo, and a Galaxy S26 Ultra phone.
 
 ## Start here

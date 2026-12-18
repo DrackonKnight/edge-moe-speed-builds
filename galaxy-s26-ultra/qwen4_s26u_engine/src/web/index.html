@@ -243,6 +243,7 @@ button.send:disabled { opacity: 0.5; }
 const opts = { think: true, mtp: false };
 let busy = false;
 let statusInFlight = false;
+let pollDelayMs = 4000;
 
 async function pollStatus() {
   if (busy || statusInFlight) return;
@@ -260,7 +261,9 @@ async function pollStatus() {
       document.getElementById('writeMeta').textContent =
         `zero-miss ${Number(s.zero_miss_tps || 0).toFixed(1)} · ${Number(s.mtp_accept_pct || 0).toFixed(0)}% MTP`;
     }
+    pollDelayMs = 4000;
   } catch (e) {
+    pollDelayMs = Math.min(pollDelayMs * 2, 60000); // backoff: failed fetch must not hunt
     document.getElementById('hwBadge').textContent = 'Disconnected — retrying...';
   } finally {
     statusInFlight = false;
@@ -382,8 +385,7 @@ async function sendPrompt() {
   }
 }
 
-pollStatus();
-setInterval(pollStatus, 4000);
+(async function pollLoop(){ await pollStatus(); setTimeout(pollLoop, pollDelayMs); })();
 </script>
 </body>
 </html>
