@@ -1,0 +1,9 @@
+{
+  "baseline_vram_mib": "3849-3950",
+  "promoted_peak_vram_mib": "3146-3166",
+  "vram_saved_mib": "700+",
+  "warm_decode_tok_s": "22.36-23.73",
+  "vision_latency_s": 5.01,
+  "moe_cache_mib": 512,
+  "spec_draft_n_max": 3
+}

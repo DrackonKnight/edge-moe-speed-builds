@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.1",
+  "device": "macbook-neo",
+  "slug": "smol-metal-qwen4-35b",
+  "title": "MacBook Neo — Smol-Metal Zero-CPU NVMe-to-Metal Qwen4-35B-A3B Engine",
+  "version": "1.0.0",
+  "status": "scaffolded",
+  "updated": "2026-12-17",
+  "target_hardware": "Apple A18 Pro (6-core CPU: 2P+4E, 5-core Metal 4 GPU applegpu_g17p), 8 GB Unified RAM (5.33 GiB max Metal working set), Apple Fabric NVMe SSD, macOS 27.2.1",
+  "intelligence_guardrail": "Full k=8 active experts preserved; zero intelligence lobotomy.",
+  "metrics": {
+    "upstream_reference_m1_8gb": {
+      "prefill_tok_s": 75.9,
+      "sustained_decode_tok_s": 12.4,
+      "peak_decode_tok_s": "19.2-21.1",
+      "resident_ram_mib": 1208
+    },
+    "neo_3stream_microtest_verified": {
+      "cold_nvme_speedup_vs_1stream": "1.47x-1.62x",
+      "warm_3stream_vs_2stream": "+26% to +44%",
+      "warm_4mb_peak_tok_s": 55.41,
+      "peak_metal_mb": 48.9,
+      "max_abs_diff": 0
+    },
+    "neo_smol_metal_live_status": "Ready to clone, verify, and benchmark on clear MacBook Neo"
+  },
+  "entrypoint": "deploy_smol_metal_neo.sh",
+  "rollback": "Remove ~/.vision_swap (handled automatically via trap) and let neo_watchdog.sh restore resident Qwen3.5-4B-heretic-2.0-MLX-4bit on 127.0.0.1:8090. No resident server files are modified.",
+  "github_path": "packages/macbook-neo/smol-metal-qwen4-35b",
+  "drive_folder": "Speed_Packages/macbook-neo/smol-metal-qwen4-35b",
+  "credits": [
+    {
+      "name": "hyperionaidev (smol-metal)",
+      "repo_or_url": "https://github.com/hyperionaidev/smol-metal",
+      "role": "Primary upstream inference engine",
+      "license": "Upstream repo license (verified at clone time)",
+      "used_for": "Zero-CPU MTLIOCommandQueue -> MTLSharedEvent -> GPU NVMe-to-Metal expert streaming, Aged-LFU ExpertCache, zero-RAM Engram/PLE pread, NEON/SDOT + AMX LM-head"
+    },
+    {
+      "name": "ggml-org / llama.cpp contributors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp",
+      "role": "Upstream GGUF / ggml dependency",
+      "license": "MIT",
+      "used_for": "GGUF model format, tokenizer, and local llama.cpp build dependency (-DLLAMA_DIR)"
+    },
+    {
+      "name": "haihengh (finchMoE) & NeelM0906 (Mference)",
+      "repo_or_url": "https://github.com/haihengh/finchMoE",
+      "role": "Upstream Metal 4 NVMe-streamed MoE reference architectures",
+      "license": "Upstream repo licenses",
+      "used_for": "Comparative benchmark targets and Metal 4 streaming design reference"
+    },
+    {
+      "name": "Apple MLX Team (ml-explore/mlx)",
+      "repo_or_url": "https://github.com/ml-explore/mlx",
+      "role": "Upstream Apple Silicon ML framework",
+      "license": "MIT",
+      "used_for": "3-stream Metal + NVMe prefetch micro-test validation on A18 Pro"
+    },
+    {
+      "name": "Qwen Team (Alibaba Cloud)",
+      "repo_or_url": "https://github.com/QwenLM",
+      "role": "Model architecture & weights",
+      "license": "Apache-2.0 / Qwen License",
+      "used_for": "Qwen4-35B-A3B sparse MoE model"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "Project integration, 3-stream micro-test, and safe 8 GB RAM deployment wrapper",
+      "license": "MIT",
+      "used_for": "deploy_smol_metal_neo.sh (.vision_swap isolation, hash/repo verification, auto-rollback) and verified A18 Pro 3-stream NVMe+Metal characterization"
+    }
+  ]
+}

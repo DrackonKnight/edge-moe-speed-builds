@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "device": "asus-rtx3050ti",
+  "slug": "llama-cpp-pr33963-ingraph-moe-cache",
+  "title": "ASUS — Mainline llama.cpp PR #33963 In-Graph CUDA MoE Cache + CPU Miss Share",
+  "version": "0.9.0",
+  "status": "blueprint",
+  "updated": "2026-12-17",
+  "target_hardware": "Windows, 4 GB RTX 3050 Ti Laptop GPU, 16 GB RAM, x86 AVX2 CPU",
+  "intelligence_guardrail": "Full k=8 active experts preserved; zero intelligence lobotomy.",
+  "metrics": {
+    "baseline_tok_s": "22.36-23.73",
+    "target_tok_s": "28-38+",
+    "expected_gain": "+25% to +65%",
+    "key_flags": "--load-mode none --lazy-mode on -ot per_layer_token_embd=CPU --moe-cache-mib 768 --moe-cache-cpu-share 0.35 --spec-type draft-mtp --spec-draft-n-max 3"
+  },
+  "entrypoint": "reproduce.ps1",
+  "rollback": "Build side-by-side in a separate binary folder (llama-server-pr33963.exe); never overwrite promoted stage55 binary until 2 red-team passes succeed.",
+  "github_path": "packages/asus-rtx3050ti/llama-cpp-pr33963-ingraph-moe-cache",
+  "drive_folder": "Speed_Packages/asus-rtx3050ti/llama-cpp-pr33963-ingraph-moe-cache",
+  "credits": [
+    {
+      "name": "ggml-org / llama.cpp PR #33963 authors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp/pull/33963",
+      "role": "In-graph CUDA MoE expert cache (merged Dec 9, 2026)",
+      "license": "MIT",
+      "used_for": "Eliminating 40 host round-trip syncs/token by moving cache lookup/assign/fill inside CUDA graphs for ubatches <= 8"
+    },
+    {
+      "name": "ggml-org / llama.cpp PR #30594 authors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp/pull/30594",
+      "role": "Hybrid zero-upload + profiled MoE cache",
+      "license": "MIT",
+      "used_for": "Optional cherry-pick (--moe-cache-profile + --moe-cache-hybrid) for parallel CPU/GPU miss execution"
+    },
+    {
+      "name": "ucicelos (flashnext-hybrid)",
+      "repo_or_url": "https://github.com/ucicelos/flashnext-hybrid",
+      "role": "Device-resident DeltaNet/PLE speculative rollback discovery",
+      "license": "Upstream repo license",
+      "used_for": "Eliminating ~125 MB PCIe state copy on speculative draft cycles"
+    },
+    {
+      "name": "ggml-org / llama.cpp PR #26283 authors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp/pull/26283",
+      "role": "Model-free Suffix Decoding",
+      "license": "MIT",
+      "used_for": "Zero-VRAM speculative draft acceleration on coding/agentic tool loops"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "ASUS RTX 3050 Ti flag blueprint, sweep matrix & safe side-by-side deployment script",
+      "license": "MIT",
+      "used_for": "4 GB VRAM budget tuning and rollback-safe benchmarking plan"
+    }
+  ]
+}

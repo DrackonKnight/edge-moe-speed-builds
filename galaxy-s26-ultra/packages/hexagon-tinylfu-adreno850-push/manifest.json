@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.1",
+  "device": "galaxy-s26-ultra",
+  "slug": "hexagon-tinylfu-adreno850-push",
+  "title": "Galaxy S26 Ultra — Hexagon W-TinyLFU + Tier-2 RAM + Adreno 850 Tri-Processor Push",
+  "version": "0.5.0",
+  "status": "in-progress",
+  "updated": "2026-12-17",
+  "target_hardware": "Samsung Galaxy S26 Ultra (Android 16 / Termux, Snapdragon 8 Elite Gen 5: 2x 4.74 GHz Prime + 6x 3.63 GHz Perf Oryon, Hexagon v81 NPU, Adreno 850 GPU, 11-12 GB RAM)",
+  "intelligence_guardrail": "Full k=8 active experts, exact math, coding harness & KV continuation preserved.",
+  "metrics": {
+    "baseline_tok_s": "7.59-12.97 (W48_D4)",
+    "target_tok_s": "16-22+",
+    "phase1_findings": "Android cpuset=/moderate masks out both 4.74 GHz Prime cores (cpu6-7); ~94% decode is target verify + MoE SSD misses + HTP; discovered hidden MobiInfer v0.4.10 knobs (moe_evict=lfu, hex_opfusion, qwen4_ple_hoist, hmx_smallm_pipe)"
+  },
+  "entrypoint": "reproduce.sh",
+  "rollback": "All experiments run on isolated side-by-side binary (mobi-serve.jhs244); live promoted W48_D4 binary on :8090 stays untouched.",
+  "github_path": "packages/galaxy-s26-ultra/hexagon-tinylfu-adreno850-push",
+  "drive_folder": "Speed_Packages/galaxy-s26-ultra/hexagon-tinylfu-adreno850-push",
+  "credits": [
+    {
+      "name": "afsozer (hexagon-qwen4)",
+      "repo_or_url": "https://github.com/afsozer/hexagon-qwen4",
+      "role": "Upstream bare-metal HVX Qwen4-35B-A3B architecture",
+      "license": "Upstream repo license",
+      "used_for": "Zero-cost overlapped shared_expert (Q4_OP_SH_EXP), 50/50 row-split lm_head, 2-hit W-TinyLFU + elastic Tier-2 host-RAM cache"
+    },
+    {
+      "name": "MrOplus (hexqwen)",
+      "repo_or_url": "https://github.com/MrOplus/hexqwen",
+      "role": "Upstream Hexagon + Adreno heterogeneous MoE ideas",
+      "license": "Upstream repo license",
+      "used_for": "Routed-expert GPU offload concurrency and mobile flash-miss analysis"
+    },
+    {
+      "name": "ggml-org / llama.cpp PR #30181 & PR #22301 authors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp/pull/30181",
+      "role": "Adreno 850 OpenCL dp4a & MxFP4 MoE GEMM/GEMV kernels",
+      "license": "MIT",
+      "used_for": "Waking idle Adreno 850 GPU for 3-way Hexagon + Adreno + Oryon concurrency"
+    },
+    {
+      "name": "OpenBMB / MobiInfer Team",
+      "repo_or_url": "MobiInfer v0.4.10 (libmobiinfer.so)",
+      "role": "Official hidden debug.mobiinfer.* runtime knobs",
+      "license": "Upstream runtime license",
+      "used_for": "moe_evict (lru/lfu), dma_pace_mode, hex_opfusion, qwen4_ple_hoist, qwen4_ple_prefetch, q4_dsp_profile"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "S26 Ultra cpuset/Prime-core forensic discovery, isolated profiling binary & live sweep",
+      "license": "MIT",
+      "used_for": "Discovering /moderate cpuset masking cpu6-7 and building isolated env-bridge benchmark harness"
+    }
+  ]
+}

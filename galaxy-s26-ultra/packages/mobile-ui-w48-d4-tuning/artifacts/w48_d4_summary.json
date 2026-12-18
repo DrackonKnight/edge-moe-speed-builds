@@ -1,0 +1,9 @@
+{
+  "dma_buf_delta_mib": -664,
+  "min_mem_available_delta_mib": 512,
+  "peak_temp_delta_c": -12,
+  "four_turn_wall_time_improvement_pct": 23.6,
+  "decode_tok_s_range": "11.16-12.97",
+  "draft_acceptance_pct": "56%+",
+  "promoted_knobs": "MOBI_CACHE_SLOTS=48, MOBI_DRAFT_N_MAX=4, budget=5200, ctx=2048"
+}

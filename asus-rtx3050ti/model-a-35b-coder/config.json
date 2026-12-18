@@ -1,0 +1,26 @@
+{
+  "name": "Model A",
+  "model": "qwen3-30b-moe:latest",
+  "sub_model": "qwen3-30b-moe:latest",
+  "home": ".",
+  "restore_point": "C:\\Users\\<ASUS_USER>\\AGENT_WRAPPER_30B_known_good_v3_voice_2026-10-19",
+  "read_roots": [
+    "C:\\Users\\<ASUS_USER>",
+    "."
+  ],
+  "overflow_vault": "C:\\Users\\<ASUS_USER>\\AGENT_WRAPPER_30B_2026-10-18\\overflow\\vault_fresh_2026-10-19",
+  "name_meaning": "Model A means 'sea' in Hawaiian: open, fluid, connected to something larger.",
+  "name_chosen": "She chose it herself on 2026-10-19 around 10:58 AM ET; the owner said yes at 12:40 PM ET and loves it.",
+  "ollama": "http://127.0.0.1:11435",
+  "num_predict": 8192,
+  "num_ctx": 36000,
+  "asus_full_access": true,
+  "_asus_access_note": "Maintainer 2026-12-13 (owner request): allow non-protected outside-home shell/writes + graceful app control (sb_close_app / sb_launch_app) without yes-card stall while the owner is away. Rollback: set false.",
+  "_ctx_note": "Maintainer 2026-12-11 (the owner <msg-id>): reply cap 4096->8192 because her hidden thinking ate the 4096 budget and cut off a bughunt answer (harness fault, not Model A). Brain -c 16384->32768 so prompt+reply always fit. Rollback: config.json.bak_pre_ctx_*",
+  "repeat_penalty": 1.08,
+  "repeat_last_n": 256,
+  "presence_penalty": 0.2,
+  "lazy_tools": true,
+  "_build_mode_note": "Developer 2026-12-14 Kenneth: Build Mode parity (model_a_build_partition.py, sb_build_mode/plan/memory_save/finding); general memory partitioned out while active.",
+  "_vision_note": "Resident eyes 2026-12-14: sb_see_image ~16s cold/~3s cached."
+}

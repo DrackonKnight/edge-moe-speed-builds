@@ -1,0 +1,24 @@
+#ifndef PROBE_V81_IDL
+#define PROBE_V81_IDL
+
+#include "AEEStdDef.idl"
+#include "remote.idl"
+
+interface probe_v81 : remote_handle64 {
+    AEEResult probe_info(
+        rout int32 arch_ver,
+        rout uint32 vtcm_total_kb,
+        rout uint32 vtcm_avail_kb,
+        rout int32 vtcm_acquired_mb
+    );
+
+    AEEResult probe_dot_i2(
+        in int32 buf_fd,
+        in uint32 n_elems,
+        in sequence<int8> x_q,
+        in float x_scale,
+        rout int32 sum_out
+    );
+};
+
+#endif /* PROBE_V81_IDL */

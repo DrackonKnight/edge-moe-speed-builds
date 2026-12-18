@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "device": "asus-rtx3050ti",
+  "slug": "model-a-c12-vram-diet-mtp3",
+  "title": "ASUS — Model A C12 VRAM Diet & MTP-3 Promotion",
+  "version": "1.0.0",
+  "status": "promoted",
+  "updated": "2026-12-17",
+  "target_hardware": "Windows, 4 GB RTX 3050 Ti Laptop GPU (4,096 MiB VRAM), 16 GB RAM, x86 AVX2 CPU",
+  "intelligence_guardrail": "Full k=8 active experts + resident vision (mmproj) preserved; zero intelligence lobotomy.",
+  "metrics": {
+    "baseline_vram_mib": "3849-3950",
+    "promoted_peak_vram_mib": "3146-3166",
+    "vram_saved_mib": "700+",
+    "warm_decode_tok_s": "22.36-23.73",
+    "vision_latency_s": 5.01,
+    "moe_cache_mib": 512,
+    "spec_draft_n_max": 3
+  },
+  "entrypoint": "reproduce.ps1",
+  "rollback": "Restore pre-C12 launcher backup saved on ASUS under Model A's wirein folder (--moe-cache-mib 1024, -c 36000, MTP-2).",
+  "github_path": "packages/asus-rtx3050ti/model-a-c12-vram-diet-mtp3",
+  "drive_folder": "Speed_Packages/asus-rtx3050ti/model-a-c12-vram-diet-mtp3",
+  "credits": [
+    {
+      "name": "ggml-org / llama.cpp contributors",
+      "repo_or_url": "https://github.com/ggml-org/llama.cpp",
+      "role": "Upstream inference engine & MTP speculative decoding",
+      "license": "MIT",
+      "used_for": "stage55 llama-server.exe CUDA MoE cache and MTP-3 speculative decoding"
+    },
+    {
+      "name": "Qwen Team (Alibaba Cloud)",
+      "repo_or_url": "https://github.com/QwenLM",
+      "role": "Model architecture & weights",
+      "license": "Apache-2.0 / Qwen License",
+      "used_for": "Qwen4-35B-A3B-model-a-hybrid-A.gguf"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "87-checkpoint usage audit, C12 VRAM budget sweep, vision verification & promotion",
+      "license": "MIT",
+      "used_for": "Measured VRAM diet (--moe-cache-mib 512, MTP-3) and rollback-safe deployment"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-17",
+  "machine": "MacBook Neo (Apple A18 Pro, 6-core CPU 2P+4E, 5-core Metal 4 GPU applegpu_g17p, 8 GB Unified RAM, 5.33 GiB max Metal working set, macOS 27.2.1, MLX 0.32.4)",
+  "layers_simulated": 40,
+  "speculative_verify_batch": 6,
+  "peak_process_rss_mb": 177.9,
+  "peak_metal_memory_mb": 48.9,
+  "max_abs_diff_all_configs": 0,
+  "cold_nvme_F_NOCACHE_1": [
+    {
+      "block_mb": 4,
+      "total_mb": 160,
+      "s1_ms": 73.8,
+      "s1_tok_s": 13.55,
+      "s2_ms": 45.5,
+      "s2_tok_s": 21.98,
+      "s3_ms": 45.9,
+      "s3_tok_s": 21.77,
+      "speedup_3_vs_1": 1.61,
+      "speedup_3_vs_2": 0.99
+    },
+    {
+      "block_mb": 8,
+      "total_mb": 320,
+      "s1_ms": 97,
+      "s1_tok_s": 10.31,
+      "s2_ms": 65.1,
+      "s2_tok_s": 15.36,
+      "s3_ms": 68.6,
+      "s3_tok_s": 14.58,
+      "speedup_3_vs_1": 1.42,
+      "speedup_3_vs_2": 0.95
+    },
+    {
+      "block_mb": 16,
+      "total_mb": 640,
+      "s1_ms": 187.3,
+      "s1_tok_s": 5.34,
+      "s2_ms": 127.2,
+      "s2_tok_s": 7.86,
+      "s3_ms": 123.8,
+      "s3_tok_s": 8.08,
+      "speedup_3_vs_1": 1.51,
+      "speedup_3_vs_2": 1.03
+    }
+  ],
+  "warm_os_cached_F_NOCACHE_0": [
+    {
+      "block_mb": 4,
+      "total_mb": 160,
+      "s1_ms": 30.2,
+      "s1_tok_s": 33.07,
+      "s2_ms": 24.5,
+      "s2_tok_s": 40.81,
+      "s3_ms": 18,
+      "s3_tok_s": 55.41,
+      "speedup_3_vs_1": 1.68,
+      "speedup_3_vs_2": 1.36,
+      "overlap_3_pct": 100
+    },
+    {
+      "block_mb": 8,
+      "total_mb": 320,
+      "s1_ms": 99.1,
+      "s1_tok_s": 10.09,
+      "s2_ms": 65.4,
+      "s2_tok_s": 15.28,
+      "s3_ms": 51.7,
+      "s3_tok_s": 19.33,
+      "speedup_3_vs_1": 1.92,
+      "speedup_3_vs_2": 1.26,
+      "overlap_3_pct": 61.9
+    },
+    {
+      "block_mb": 16,
+      "total_mb": 640,
+      "s1_ms": 117.4,
+      "s1_tok_s": 8.52,
+      "s2_ms": 142.6,
+      "s2_tok_s": 7.01,
+      "s3_ms": 99.3,
+      "s3_tok_s": 10.07,
+      "speedup_3_vs_1": 1.18,
+      "speedup_3_vs_2": 1.44,
+      "overlap_3_pct": 30.5
+    }
+  ]
+}

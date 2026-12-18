@@ -1,0 +1,49 @@
+#ifndef QWEN4_NPU_IDL
+#define QWEN4_NPU_IDL
+
+#include "AEEStdDef.idl"
+#include "remote.idl"
+
+interface qwen4_npu : remote_handle64 {
+    /* Map persistent zero-copy DMA-BUF pools (resident dense weights + expert LRU slab)
+     * and acquire 8 MB VTCM scratchpad on Hexagon v81 CDSP. */
+    AEEResult init(
+        in int32 resident_fd,
+        in uint64 resident_size,
+        in int32 expert_cache_fd,
+        in uint64 expert_cache_size,
+        in sequence<uint8> config_hdr,
+        rout int32 vtcm_acquired_mb
+    );
+
+    /* Run top-k routed experts (Q2_G128 / Q1_G64 / FP16) + accumulate scaled SwiGLU
+     * inside 8 MB VTCM. */
+    AEEResult run_moe_experts(
+        in sequence<uint64> expert_cache_offsets,
+        in sequence<float> expert_weights,
+        in uint32 routed_dtype,
+        in uint32 hidden_size,
+        in uint32 moe_inter_size,
+        in sequence<uint16> x_in_f16,
+        rout sequence<uint16> out_f16
+    );
+
+    /* HVX-128B Gated DeltaNet FP32 recurrent state update + dot projection */
+    AEEResult run_deltanet_step(
+        in uint32 num_k_heads,
+        in uint32 num_v_heads,
+        in uint32 head_dim,
+        in int32 state_fd,
+        in uint64 state_byte_offset,
+        in sequence<float> q_vec,
+        in sequence<float> k_vec,
+        in sequence<float> v_vec,
+        in sequence<float> decay_vec,
+        in sequence<float> beta_vec,
+        rout sequence<float> core_out
+    );
+
+    AEEResult deinit();
+};
+
+#endif /* QWEN4_NPU_IDL */

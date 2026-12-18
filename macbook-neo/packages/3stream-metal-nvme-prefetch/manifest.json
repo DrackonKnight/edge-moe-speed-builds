@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "device": "macbook-neo",
+  "slug": "3stream-metal-nvme-prefetch",
+  "title": "MacBook Neo — 3-Stream Metal + Async NVMe Prefetch Micro-Test",
+  "version": "1.0.0",
+  "status": "verified",
+  "updated": "2026-12-17",
+  "target_hardware": "Apple A18 Pro, 5-core Metal 4 GPU, 8 GB Unified RAM, Apple Fabric NVMe SSD, macOS 27.2.1, MLX 0.32.4",
+  "intelligence_guardrail": "Bit-for-bit identical output (max_abs_diff = 0.00e+00) across all 6 configurations.",
+  "metrics": {
+    "cold_nvme_speedup": "1.47x-1.62x vs 1-stream",
+    "warm_3stream_vs_2stream": "+26% to +44%",
+    "peak_warm_4mb_tok_s": 55.41,
+    "overlap_efficiency_warm_4mb_pct": 100,
+    "peak_metal_mb": 48.9,
+    "peak_rss_mb": 177.9
+  },
+  "entrypoint": "reproduce.sh",
+  "rollback": "Micro-test deletes its temporary 640 MB weights_tmp.bin and removes .vision_swap so neo_watchdog.sh restores :8090 automatically.",
+  "github_path": "packages/macbook-neo/3stream-metal-nvme-prefetch",
+  "drive_folder": "Speed_Packages/macbook-neo/3stream-metal-nvme-prefetch",
+  "credits": [
+    {
+      "name": "Apple MLX Team (ml-explore/mlx)",
+      "repo_or_url": "https://github.com/ml-explore/mlx",
+      "role": "Upstream Metal / MLX compute & async_eval framework",
+      "license": "MIT",
+      "used_for": "Async Metal compute stream (mx.async_eval) and float16 SwiGLU + RMSNorm kernels"
+    },
+    {
+      "name": "arXiv:2610.34440 authors",
+      "repo_or_url": "https://arxiv.org/abs/2610.34440",
+      "role": "Speculative MoE verify batch amortization theory",
+      "license": "Academic paper",
+      "used_for": "Batch=6 speculative verify width design for amortizing NVMe expert loads"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "Original 3-stream triple-buffered micro-test design, execution & verification",
+      "license": "MIT",
+      "used_for": "bench_3stream.py (3-slot ring buffer, F_NOCACHE cold vs warm tests, .vision_swap isolation)"
+    }
+  ]
+}

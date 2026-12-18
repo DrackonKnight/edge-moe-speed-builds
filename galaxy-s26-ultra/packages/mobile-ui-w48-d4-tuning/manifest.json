@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "device": "galaxy-s26-ultra",
+  "slug": "mobile-ui-w48-d4-tuning",
+  "title": "Galaxy S26 Ultra — Mobile chat UI W48_D4 Hexagon DMA-BUF & Speculative Draft Tuning",
+  "version": "1.0.0",
+  "status": "promoted",
+  "updated": "2026-12-17",
+  "target_hardware": "Samsung Galaxy S26 Ultra (SM-S948U1, Android 16 / Termux, Snapdragon 8 Elite Gen 5, Hexagon v81 NPU, 11-12 GB RAM)",
+  "intelligence_guardrail": "Full k=8 active experts, 4,096-char system prompt, exact math, and KV prefix-cache continuation preserved.",
+  "metrics": {
+    "dma_buf_delta_mib": -664,
+    "min_mem_available_delta_mib": 512,
+    "peak_temp_delta_c": -12,
+    "four_turn_wall_time_improvement_pct": 23.6,
+    "decode_tok_s_range": "11.16-12.97",
+    "draft_acceptance_pct": "56%+",
+    "promoted_knobs": "MOBI_CACHE_SLOTS=48, MOBI_DRAFT_N_MAX=4, budget=5200, ctx=2048"
+  },
+  "entrypoint": "reproduce.sh",
+  "rollback": "Instant rollback script & previous binary/config preserved on Galaxy S26 Ultra in Termux (~/.mobile_ui_rollback).",
+  "github_path": "packages/galaxy-s26-ultra/mobile-ui-w48-d4-tuning",
+  "drive_folder": "Speed_Packages/galaxy-s26-ultra/mobile-ui-w48-d4-tuning",
+  "credits": [
+    {
+      "name": "OpenBMB / MobiInfer Team",
+      "repo_or_url": "MobiInfer v0.4.10 (libmobiinfer.so / MiniCPM47Runtime)",
+      "role": "Upstream Snapdragon Hexagon HTP inference runtime",
+      "license": "Upstream runtime license",
+      "used_for": "Official MiniCPM47Runtime cache-slot and DFlash2 speculative draft-depth runtime knobs"
+    },
+    {
+      "name": "Qwen Team (Alibaba Cloud)",
+      "repo_or_url": "https://github.com/QwenLM",
+      "role": "Model architecture & weights",
+      "license": "Apache-2.0 / Qwen License",
+      "used_for": "Qwen4-35B-A3B model"
+    },
+    {
+      "name": "Kenneth Lanham III",
+      "repo_or_url": "https://github.com/<GITHUB_ACCOUNT>/Omega-Continuity",
+      "role": "DMA-BUF allocation mapping, zero-patch env bridge in mobi-serve.cpp, 9-config sweep & 2-pass red-team verification",
+      "license": "MIT",
+      "used_for": "W48_D4 winner discovery, thermal/RAM telemetry, Oracle live verification, and instant rollback"
+    }
+  ]
+}
