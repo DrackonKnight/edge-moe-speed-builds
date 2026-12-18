@@ -22,6 +22,7 @@
 #include <thread>
 #include <new>
 #include <cctype>
+#include <dirent.h>
 #define SYM(x) __asm__(x)
 extern void rt_ctor(void* self, const std::string& model, const std::string& experts, int budget, int ctx, int imin, int imax, bool elastic) SYM("_ZN16MiniCPM47RuntimeC1ERKNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEES8_iiiib");
 extern bool rt_start(void* self) SYM("_ZN16MiniCPM47Runtime5startEv");
@@ -44,7 +45,10 @@ static void force_single_htp(){ // same fix as mobi_bench: SM8850 has one CDSP, 
 }
 static double now(){ return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
-static const int HARD_BUDGET_MB = 6800, TEMP_LIMIT_MC = 88000, MEM_MIN_KB = 350000;
+// Phone safety gates (owner's fixed rules, 2026-12-18): stop generation at chip >= 70 C (was 88 C, which let the
+// chip reach 92 C before the guard tripped), battery >= 45 C, or battery level < 30%.
+static const int HARD_BUDGET_MB = 6800, TEMP_LIMIT_MC = 70000, MEM_MIN_KB = 350000;
+static const int BATT_TEMP_LIMIT_DC = 450, BATT_LEVEL_MIN = 30;   // battery temp in tenths of a degree C
 alignas(16) static unsigned char g_obj[256];
 static std::mutex g_mu;
 static std::atomic<bool> g_loaded(false), g_busy(false);
@@ -56,7 +60,31 @@ static std::string g_sys, g_last_out; static bool g_sys_set = false, g_need_rese
 static std::string trim_ws(const std::string& x){ size_t a = 0, b = x.size(); while (a < b && isspace((unsigned char)x[a])) a++; while (b > a && isspace((unsigned char)x[b-1])) b--; return x.substr(a, b - a); }
 static const char* MODEL_NAME = "qwen4-35b-a3b-q2k-mobiinfer";
 
-static int temp_mc(){ FILE* f = fopen("/sys/class/thermal/thermal_zone0/temp", "r"); int t = -1; if (f) { if (fscanf(f, "%d", &t) != 1) t = -1; fclose(f); } return t; }
+static int read_int_file(const char* path){ FILE* f = fopen(path, "r"); int v = -1; if (f) { if (fscanf(f, "%d", &v) != 1) v = -1; fclose(f); } return v; }
+static int temp_mc(){ return read_int_file("/sys/class/thermal/thermal_zone0/temp"); }
+// Hottest chip zone (cpu*, gpuss*, nsph*, qmx*), in millidegrees C. Falls back to thermal_zone0 if no chip zone is readable.
+static int chip_mc(){
+  int best = -1; DIR* d = opendir("/sys/class/thermal");
+  if (d) { struct dirent* e;
+    while ((e = readdir(d))) {
+      if (strncmp(e->d_name, "thermal_zone", 12)) continue;
+      char p[300], ty[64] = ""; snprintf(p, sizeof p, "/sys/class/thermal/%s/type", e->d_name);
+      FILE* f = fopen(p, "r"); if (!f) continue; if (!fgets(ty, sizeof ty, f)) ty[0] = 0; fclose(f);
+      if (!strncmp(ty, "cpu", 3) || !strncmp(ty, "gpuss", 5) || !strncmp(ty, "nsph", 4) || !strncmp(ty, "qmx", 3)) {
+        snprintf(p, sizeof p, "/sys/class/thermal/%s/temp", e->d_name); int v = read_int_file(p); if (v > best) best = v; } }
+    closedir(d); }
+  return best >= 0 ? best : temp_mc(); }
+// Battery temp (tenths of a degree C) and level (%). -1 = unreadable.
+static int batt_temp_dc(){ int v = read_int_file("/sys/class/power_supply/battery/temp"); if (v > 1000) v /= 100; return v; }
+static int batt_level(){ return read_int_file("/sys/class/power_supply/battery/capacity"); }
+// Returns a cancel reason, or nullptr if all gates pass. An unreadable chip sensor fails closed.
+static const char* safety_reason(int chip, int btemp, int blvl){
+  if (chip < 0) return "thermal_sensor_unreadable";
+  if (chip >= TEMP_LIMIT_MC) return "thermal_guard";
+  if (btemp >= BATT_TEMP_LIMIT_DC) return "battery_temp_guard";
+  if (blvl >= 0 && blvl < BATT_LEVEL_MIN) return "low_battery_guard";
+  return nullptr; }
+// NOTE: battery temp/level are enforced when readable. If the app sandbox cannot read them, the chip gate still applies.
 static long mem_kb(){ FILE* f = fopen("/proc/meminfo", "r"); char line[256]; long v = -1; if (!f) return -1;
   while (fgets(line, sizeof line, f)) if (!strncmp(line, "MemAvailable:", 13)) { v = atol(line + 13); break; } fclose(f); return v; }
 
@@ -109,12 +137,14 @@ static std::string err_json(const std::string& m){ return "{\"error\":{\"message
 
 static std::string health_json(){
   char b[800]; int t = temp_mc(); long m = mem_kb();
-  snprintf(b, sizeof b, "{\"status\":\"%s\",\"loaded\":%s,\"model\":\"%s\",\"budget_mb\":%d,\"ctx\":%d,\"busy\":%s,\"requests\":%d,\"thermal_zone0_c\":%.1f,\"mem_available_mb\":%ld,\"temp_limit_c\":88,\"mem_min_mb\":350,\"build\":\"jhs229-prefixcache\",\"sys_mode\":\"%s\",\"sys_cap\":%d,\"sys_cache_hits\":%d,\"sys_cache_misses\":%d}",
+  snprintf(b, sizeof b, "{\"status\":\"%s\",\"loaded\":%s,\"model\":\"%s\",\"budget_mb\":%d,\"ctx\":%d,\"busy\":%s,\"requests\":%d,\"thermal_zone0_c\":%.1f,\"mem_available_mb\":%ld,\"temp_limit_c\":70,\"battery_temp_limit_c\":45,\"battery_level_min\":30,\"mem_min_mb\":350,\"build\":\"jhs229-prefixcache\",\"sys_mode\":\"%s\",\"sys_cap\":%d,\"sys_cache_hits\":%d,\"sys_cache_misses\":%d}",
     g_loaded ? "ok" : "loading", g_loaded ? "true" : "false", MODEL_NAME, g_budget, g_ctx, g_busy ? "true" : "false", (int)g_reqs, t / 1000.0, m / 1024, g_legacy ? "legacy" : "native+continue", SYS_CAP, (int)g_hits, (int)g_misses);
   return b; }
 
 static void chat(int fd, const std::string& body){
   if (!g_loaded) { reply(fd, 503, err_json("model still loading")); return; }
+  { const char* sr = safety_reason(chip_mc(), batt_temp_dc(), batt_level());   // 2026-12-18: do not start a generation while a safety gate is tripped
+    if (sr) { reply(fd, 503, err_json(std::string("safety gate: ") + sr + " (chip < 70 C, battery < 45 C, battery >= 30% required)")); return; } }
   J root; size_t i = 0; if (!pval(body, i, root, 0) || root.t != 'o') { reply(fd, 400, err_json("bad JSON")); return; }
   const J* msgs = root.get("messages"); if (!msgs || msgs->t != 'a' || msgs->a.empty() || msgs->a.size() > 64) { reply(fd, 400, err_json("messages[] required (1..64)")); return; }
   int maxtok = 256; const J* mt = root.get("max_tokens"); if (mt && mt->t == 'd') maxtok = (int)mt->n; if (maxtok < 1) maxtok = 1; if (maxtok > 512) maxtok = 512;
@@ -137,7 +167,7 @@ static void chat(int fd, const std::string& body){
   if (g_legacy) { if (!sys.empty()) text += "[Instructions: " + sys + "]\n"; text += full; } else text = full;
   if (text.size() > 6000) { reply(fd, 413, err_json("prompt too long for ctx 2048")); return; }
   std::lock_guard<std::mutex> lk(g_mu); g_busy = true;       // WHY mutex: runtime holds ONE conversation state; two threads would corrupt it
-  double s = now(); std::string out; bool done = false; const char* reason = nullptr; int pieces = 0, peakT = temp_mc(); long minM = mem_kb();
+  double s = now(); std::string out; bool done = false; const char* reason = nullptr; int pieces = 0, peakT = chip_mc(); long minM = mem_kb();
   bool cont = false; const char* cache = "legacy"; const char* miss_why = "";
   if (!g_legacy) {
     // continuation test: same system text, our previous answer is the newest assistant turn the owner's harness sent back (exact or its first 300 chars),
@@ -153,8 +183,9 @@ static void chat(int fd, const std::string& body){
   } else rt_reset(g_obj);
   rt_think(g_obj, false); rt_submit(g_obj, text, maxtok);
   while (!done) { std::string p = rt_next(g_obj, done); if (!p.empty()) { out += p; pieces++; }
-    if ((pieces & 7) == 0 || done) { int t = temp_mc(); long m = mem_kb(); if (t > peakT) peakT = t; if (m < minM) minM = m;
-      if (!reason && (t > TEMP_LIMIT_MC || (m >= 0 && m < MEM_MIN_KB) || now() - s > 300)) { reason = t > TEMP_LIMIT_MC ? "thermal_guard" : (now() - s > 300 ? "timeout" : "memory_guard"); rt_cancel(g_obj); } } }
+    if ((pieces & 7) == 0 || done) { int t = chip_mc(); long m = mem_kb(); if (t > peakT) peakT = t; if (m < minM) minM = m;
+      const char* sr = safety_reason(t, batt_temp_dc(), batt_level());
+      if (!reason && (sr || (m >= 0 && m < MEM_MIN_KB) || now() - s > 300)) { reason = sr ? sr : (now() - s > 300 ? "timeout" : "memory_guard"); rt_cancel(g_obj); } } }
   auto pf = rt_perf(g_obj); double el = now() - s; g_busy = false; g_reqs++;
   bool ctx_trunc = false; try { ctx_trunc = rt_trunc(g_obj); } catch (...) {}
   if (!g_legacy) { g_last_out = out; g_kv_tok = (cont ? g_kv_tok : 0) + (int)pf[1] + (int)pf[3]; g_need_reset = (reason != nullptr) || ctx_trunc; if (cont) g_hits++; else g_misses++; }

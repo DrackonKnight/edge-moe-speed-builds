@@ -232,3 +232,8 @@ Current scan: no HIGH findings. Only MEDIUM: "template branches on message conte
 - **Caveat:** production switch run inside an SSH session did not survive SSH disconnect (server died after); WMI-detached production switch survived. Worth a follow-up.
 - **Restored:** Model A resident (b13435, :8091 OK, active=model_a, shim :11435 answered 391, single llama-server); .no_autostart removed; temporary dream lock removed (03:30 Model B dream skipped cleanly).
 - **Next:** ASUS host RAM headroom under live harness (169 MB free) - test --moe-cache-cpu-share 0.30 on Model B/Model A; investigate SSH-session kill of Start-Process launches.
+
+## Correction (added 2026-12-18 ~9:50 AM ET) - Galaxy S26 Ultra GGML_HEXAGON_OPPOLL
+- The earlier entries above (lines 37, 119, 166 and 224) suggest checking or setting `GGML_HEXAGON_OPPOLL=0` on the phone. Those entries are kept as written for history.
+- Correction: `GGML_HEXAGON_OPPOLL=2` (auto-poll) is the heat fix used in the phone app build v1.0.5 and later. `GGML_HEXAGON_OPPOLL=1` (full polling) kept a CPU core spin-waiting while idle, drove the chip to about 92 C and tripped the thermal guard. Do not ship OPPOLL=1. OPPOLL=0 vs 2 is only an untested comparison idea, not the fix.
+- Phone safety gates: battery >= 30%, battery temperature < 45 C, chip temperature < 70 C. The phone deploy and probe scripts and `galaxy-s26-ultra/mobi-serve.cpp` in this repository now enforce these gates (mobi-serve previously cancelled only above 88 C).
