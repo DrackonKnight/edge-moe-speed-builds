@@ -19,8 +19,8 @@ if [ "$MODE" = "--ssh" ] || { [ "$MODE" = "auto" ] && ! adb devices | grep -qE "
   [ -f "$TOK_BIN" ] && scp -P "$SSH_PORT" "$TOK_BIN" "$SSH_HOST:~/qwen4/tokenizer.qw4"
   echo ">>> Starting local server at http://127.0.0.1:8080 on S26 Ultra..."
   ssh $SSH_OPTS "$SSH_HOST" "chmod +x ~/qwen4/qwen4_s26u && \
-    ADSP_REFERENCERY_PATH=\"\$HOME/qwen4;/vendor/dsp/cdsp;/vendor/lib/rfsa/dsp/sdk\" \
-    LD_REFERENCERY_PATH=\"\$HOME/qwen4:/system/lib64:/vendor/lib64\" \
+    ADSP_LIBRARY_PATH=\"\$HOME/qwen4;/vendor/dsp/cdsp;/vendor/lib/rfsa/dsp/sdk\" \
+    LD_LIBRARY_PATH=\"\$HOME/qwen4:/system/lib64:/vendor/lib64\" \
     ~/qwen4/qwen4_s26u --model ~/qwen4/qwen4_s26u.bin --engram ~/qwen4/engram_int4.bin --tokenizer ~/qwen4/tokenizer.qw4 --backend v81 --expert-cache-mb $EXPERT_CACHE_MB --mtp --serve 127.0.0.1:8080"
 else
   echo ">>> Deploying Qwen4 Hexagon v81 engine via ADB..."
@@ -31,7 +31,7 @@ else
   [ -f "$ENGRAM_BIN" ] && adb push "$ENGRAM_BIN" /data/local/tmp/qwen4/engram_int4.bin
   [ -f "$TOK_BIN" ] && adb push "$TOK_BIN" /data/local/tmp/qwen4/tokenizer.qw4
   adb shell "chmod +x /data/local/tmp/qwen4/qwen4_s26u && \
-    ADSP_REFERENCERY_PATH='/data/local/tmp/qwen4;/vendor/dsp/cdsp;/vendor/lib/rfsa/dsp/sdk' \
-    LD_REFERENCERY_PATH='/data/local/tmp/qwen4:/system/lib64:/vendor/lib64' \
+    ADSP_LIBRARY_PATH='/data/local/tmp/qwen4;/vendor/dsp/cdsp;/vendor/lib/rfsa/dsp/sdk' \
+    LD_LIBRARY_PATH='/data/local/tmp/qwen4:/system/lib64:/vendor/lib64' \
     /data/local/tmp/qwen4/qwen4_s26u --model /data/local/tmp/qwen4/qwen4_s26u.bin --engram /data/local/tmp/qwen4/engram_int4.bin --tokenizer /data/local/tmp/qwen4/tokenizer.qw4 --backend v81 --expert-cache-mb $EXPERT_CACHE_MB --mtp --serve 127.0.0.1:8080"
 fi

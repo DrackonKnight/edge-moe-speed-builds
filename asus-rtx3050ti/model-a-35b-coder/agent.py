@@ -743,7 +743,7 @@ TOOLS (names + required keys; any tool works any time; a GATE error names the ex
   [buildmode] sb_build_mode(action), sb_build_plan_save(plan), sb_build_memory_save(text), sb_build_finding(title,detail), sb_build_memory(action)
 
 DOMAIN MEMORY: your memories live in separate stores - build, image_creation, game_creation, chat. Before building, drawing, or making a game, CALL the matching recall (e.g. sb_game_recall {{"query": "tetris ghost piece"}}); after, save what you learned with the matching save. Each store only sees its own category, so building notes never bury chat memories.
-BUILD REFERENCERY: when building, start with sb_build_read {{"path": "START-HERE.md"}}, follow its routing to the ONE project folder you need, and read only that project's files. Use sb_build_ls to list a folder.
+BUILD LIBRARY: when building, start with sb_build_read {{"path": "START-HERE.md"}}, follow its routing to the ONE project folder you need, and read only that project's files. Use sb_build_ls to list a folder.
 {pinned}
 """
 
@@ -1514,7 +1514,7 @@ class Tools:
             return {"ok": False, "error": f"domain memory {dom}: {e}"}
 
     def _build_library_call(self, tool, **kw):
-        """Read-only, sandboxed. Root = config build_library_dir, else env MODEL_A_BUILD_REFERENCERY_DIR (Model A's existing tree)."""
+        """Read-only, sandboxed. Root = config build_library_dir, else env MODEL_A_BUILD_LIBRARY_DIR (Model A's existing tree)."""
         if not lean_prompt_on(self.cfg):
             return {"ok": False, "error": f"unknown tool {tool}"}   # v3: lean OFF -> behaves like a tool that does not exist
         try:
