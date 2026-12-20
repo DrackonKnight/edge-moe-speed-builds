@@ -54,7 +54,7 @@ _HARD_DENY = [
         r"(?i)\b(?:git\s+push|git\s+reset\s+--hard|ollama\s+(?:pull|rm|delete))\b"
     )),
     ("protected sibling vault, harness restore point, or .env", re.compile(
-        r"(?i)(?:HUB_HARNESS|AGENT_WRAPPER_30B_known_good|vault_fresh_2026-10-19|\.ollama|restore_tools|before_restore|(?<![A-Za-z0-9_])\.env\b)"
+        r"(?i)(?:LEGACY_HARNESS|AGENT_WRAPPER_30B_known_good|vault_fresh_2026-10-19|\.ollama|restore_tools|before_restore|(?<![A-Za-z0-9_])\.env\b)"
     )),
 ]
 

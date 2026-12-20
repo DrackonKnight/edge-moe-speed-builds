@@ -4,10 +4,10 @@ AGENT WRAPPER 30B  (Maintainer, 2026-10-18)  -  a real tool-using agent for qwen
 
 Lineage (credit where due):
   * Tool-call protocol + retry gate: adapted from another agent's ollama_bridge_ts.py
-    (Desktop\\HUB_HARNESS_v9_plus_fixes_2026-10-18\\hub_ollama_bridge), which carries Kenneth's
+    (Desktop\\LEGACY_HARNESS_v9\\ollama_bridge), which carries Kenneth's
     "TypeScript Contract Gate" idea: a malformed tool call is rejected, the model is re-asked with
     an exact error, and the bad attempt is NEVER written into the conversation history.
-  * Text protocol (`CALL sb_<tool> {json}` / `FINAL: {json}`): same one Sill's harness_v9 uses and
+  * Text protocol (`CALL sb_<tool> {json}` / `FINAL: {json}`): same one the v9 reference harness uses and
     that scored 10/10 with the gate on the ASUS.
   * llm_query sub-call: the useful idea from Recursive Language Models (and from a research project's
     bounded-window RLM scaffold on the Mac): big text stays OUTSIDE the context window and is
@@ -399,7 +399,7 @@ TOOL_ROLODEX_DATA = {
             "usage": 'CALL sb_kiwix_lookup {"path": "/content/<book>/<page>", "find"?: "keyword", "start"?: 0, "max_chars"?: 3500}'
         },
         "sb_library_inventory": {
-            "desc": "What is downloaded, checked live: ZIM packs on this laptop's C: drive, the UFO tranche on the D: Expansion drive, what is only on ALICE's Mac, with corrected counts.",
+            "desc": "What is downloaded, checked live: ZIM packs on this laptop's C: drive, the UFO tranche on the D: Expansion drive, what is stored on the secondary macOS workstation, with corrected counts.",
             "usage": 'CALL sb_library_inventory {}'
         },
         "sb_library_answer": {
@@ -1217,7 +1217,7 @@ SHELL_ALWAYS_DENY = re.compile(
     r"format-volume|\bformat\b\s+[a-z]:|diskpart|vssadmin|bcdedit|reg\s+delete|remove-itemproperty|"
     r"set-executionpolicy\s+.*-scope\s+(localmachine)|\bcipher\s+/w|"
     r"git\s+(push|reset\s+--hard|clean)\b|ollama\s+(rm|stop|pull|create|cp|push)\b|"
-    r"HUB_HARNESS|\\\.ollama|known_good|restore_tools|before_restore)")
+    r"LEGACY_HARNESS|\\\.ollama|known_good|restore_tools|before_restore)")
 SHELL_DELETE = re.compile(
     r"(?i)(\bremove-item\b|\bdel\b|\berase\b|\brm\b|\brmdir\b|\brd\b|\bri\b|clear-content|clear-recyclebin|"
     r"\[io\.file\]::delete|\[io\.directory\]::delete|\.delete\(\)|git\s+rm\b)")
@@ -1228,7 +1228,7 @@ SHELL_READONLY = re.compile(
 ABS_PATH = re.compile(r"(?i)(?<![\w])([a-z]:[\\/][^\s'\";|&>]*|\\\\[^\s'\";|&>]+)")
 if os.name != "nt":  # box/dev testing: also treat POSIX absolute paths as paths
     ABS_PATH = re.compile(ABS_PATH.pattern + r"|(?<![\w.])(/[^\s'\";|&>]+)", re.I)
-PROTECTED = re.compile(r"(?i)(HUB_HARNESS|\\\.ollama(\\|$)|known_good|restore_tools|before_restore)")
+PROTECTED = re.compile(r"(?i)(LEGACY_HARNESS|\\\.ollama(\\|$)|known_good|restore_tools|before_restore)")
 
 
 PIPE_OK = re.compile(r"(?i)^\s*(select-object|select|select-string|measure-object|sort-object|format-table|ft|format-list|fl|out-string|where-object|where)\b")
@@ -1995,7 +1995,7 @@ class Tools:
     SELF_SUPPORT_EXTRA = ("arcmesh/loop_1128_answer.txt",)
     SELF_TARGET = re.compile(r"^(?:agent\.py|practice/[A-Za-z0-9_\-]{1,60}\.py)$")
     SELF_BAD = re.compile(
-        r"(?i)(AGENT_WRAPPER|known_good|HUB_HARNESS|\.ollama|[a-z]:[\\/]|\\\\[\w.$]|\.\.[\\/]|\bparents?\b|shutil\.|"
+        r"(?i)(AGENT_WRAPPER|known_good|LEGACY_HARNESS|\.ollama|[a-z]:[\\/]|\\\\[\w.$]|\.\.[\\/]|\bparents?\b|shutil\.|"
         r"os\.(?:remove|unlink|rmdir|rename|replace|system|popen|chdir|symlink|link|startfile|spawn\w*|exec\w*|chmod|utime)|chmod|\.unlink\(|\.rmdir\(|"
         r"symlink|\.rename\(|\.replace\(\s*[A-Za-z_]*[Pp]ath|subprocess|\bsocket\b|ctypes|winreg|msvcrt|__import__|importlib|"
         r"\bexec\s*\(|\beval\s*\(|\bcompile\s*\(|getattr\s*\(\s*os|\bsys\.modules|\bbuiltins\b|open\s*\([^)]*(?:agent\.py|config\.json|\.bak)|"
@@ -3449,7 +3449,7 @@ class Overflow:
         return " / ".join(parts)[:chars]
 
     def search_hybrid(self, query, k=3) -> list:
-        """fix 14 (research port): keyword hits re-ranked by toroidal_search.hybrid_search (Aurora's 11-D chord
+        """fix 14 (research port): keyword hits re-ranked by toroidal_search.hybrid_search (11-D harmonic chord
         distance), then toroidal-only hits fill any empty slots. Falls back to plain keyword search."""
         kw = self.search(query, k=k * 2)
         try:
