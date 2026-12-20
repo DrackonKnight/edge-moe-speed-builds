@@ -4,7 +4,7 @@ Model weights are not stored in this repository. This table records what each bu
 
 | Build | Model file / folder | Source | Revision | SHA-256 |
 |---|---|---|---|---|
-| ASUS, Model A | `Qwen4-35B-A3B-model-a-hybrid-A.gguf` (23,963,013,344 bytes, about 22.3 GiB) | Project hybrid quantization of Qwen4-35B-A3B (Qwen Team, Alibaba Cloud, base model Apache-2.0) | not recorded | not recorded |
+| ASUS, Model A | `Qwen4-35B-A3B-Hybrid-IQ2_XXS-IQ3.gguf` (23,963,013,344 bytes, 22.32 GiB) | [DrackonKnight/Qwen4-35B-A3B-Hybrid-IQ2_XXS-IQ3-GGUF](https://huggingface.co/DrackonKnight/Qwen4-35B-A3B-Hybrid-IQ2_XXS-IQ3-GGUF) (hybrid 2-bit/3-bit quant, Apache-2.0 base) | main | see HF repo |
 | ASUS, Model B | `Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf` (split file, 2 parts) | Abliterated Qwen4-35B-A3B, UD-IQ2_XS quantization | not recorded | not recorded |
 | ASUS, both | `mmproj-Qwen4-35B-A3B-MXFP4_MOE_developer.gguf` (vision projector, kept on CPU) | Local build | not recorded | not recorded |
 | MacBook Neo | `Qwen3.5-4B-heretic-2.0-MLX-4bit-g128` (target) | Converted on the MacBook Neo from `p-e-w/Qwen3.5-4B-heretic-2.0` (Heretic 2.0 abliterated weights) with `mlx_lm convert`, 4-bit, group size 128 | source revision not recorded | local `model.safetensors`: `1a32a3f8cdddffe8b54b03cf3ee584619041b5850cc231fc7018b11caea6008d` (computed 2026-12-18) |
