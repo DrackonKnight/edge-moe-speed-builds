@@ -2473,7 +2473,7 @@ try{curId=localStorage.getItem("dxCur");var cs=loadChats().filter(function(c){re
 if(!curId)curId=newId();
 if(location.hash==="#selftest"){hist=[];bub("u","What is <b>nginx</b>?");bub("a","Mobile chat UI <img src=x onerror=alert(1)> **bold** and \x60code\x60\n\n\x60\x60\x60sh\nsudo systemctl restart nginx <script>alert(2)\n\x60\x60\x60")}
 else renderAll();
-health();meminfo();setInterval(health,15000);
+health();meminfo();setInterval(function(){if(!document.hidden)health();},15000);
 
 /* status_specs_overlay.js - Live "Status Specs" dropdown overlay (Maintainer, 2026-12-17, the owner <msg-id>).
    Self-contained, no dependencies, Obsidian dark theme. Works on desktop (ASUS / MacBook Neo) and phones (Galaxy S26 Ultra).
@@ -2770,8 +2770,10 @@ health();meminfo();setInterval(health,15000);
 
 if __name__ == "__main__":
     bind = os.environ.get("S26_UI_BIND", "0.0.0.0")   # WHY 0.0.0.0: Neo 4B agent/Model A reach the phone over home Wi-Fi + Tailscale; fs.ip_allowed still refuses everyone else
-    try: subprocess.Popen(["bash", str(Path.home() / "bin" / "dx_wakelock_once.sh")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # DX_WAKELOCK_20261217 WHY: Doze/screen-lock was killing Termux
-    except OSError: pass
+    if os.environ.get("S26_ENABLE_WAKELOCK", "0") == "1":
+        # Opt-in only: holding a Termux wakelock across idle periods causes continuous battery drain.
+        try: subprocess.Popen(["bash", str(Path.home() / "bin" / "dx_wakelock_once.sh")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError: pass
     threading.Thread(target=_idle_sleeper, daemon=True).start()   # DX_AUTOWAKE_20261217
     srv = Srv((bind, 8092), H)
     print("Obsidian Phone UI on http://%s:8092 (private/Tailscale callers only)" % bind, flush=True)

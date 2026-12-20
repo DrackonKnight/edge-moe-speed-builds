@@ -26,3 +26,9 @@ Not included: the Android app (APK) project, phone model files, and the MobiInfe
 
 - Mobile chat UI chat: **4.48 tok/s end to end** on the first cold turn and 5.44 on the warm second turn, measured through the phone web UI, including prompt processing and UI overhead.
 - The W48_D4 runtime tuning package reports 11.16–12.97 tok/s for engine decode under its own test (see its README). That is a different measurement from the end-to-end chat speed.
+
+## Power & Battery Safety Notes
+
+- **`phone_ui/phone_ui.py`:** Termux wakelock acquisition is **disabled by default** (`S26_ENABLE_WAKELOCK=0`) to prevent continuous idle battery drain; background browser tabs also pause `/api/health` polling when hidden (`document.hidden`). Only set `S26_ENABLE_WAKELOCK=1` while plugged in if Android Doze interrupts long turns.
+- **`qwen4_s26u_engine` (Hexagon DSP):** `qwen4_v81_dsp.c` requests `HAP_DCVS_VCORNER_TURBO_PLUS` and `sleep_disable = 1` while the DSP session is open and releases both (`sleep_disable = 0`, `HAP_DCVS_V2_ADJUST_UP_DOWN`) on clean shutdown. Do not leave the CLI process running idle in the background on battery.
+- **Android APK (not in this repo):** See `../KNOWN_BUGS_20261218.md` for the separate APK wakelock/notification-loop battery drain issue fixed outside this repository.
