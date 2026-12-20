@@ -11,6 +11,23 @@ Model weights are not stored in this repository. This table records what each bu
 | MacBook Neo | `Qwen3.5-0.8B-4bit-g128-text` (draft) | Local MLX 4-bit conversion of Qwen3.5-0.8B (Qwen Team) | not recorded | local `model.safetensors`: `c34056bf6d70b5d3e124531c39e170b309164bc852bcff8f5a8b2fea2197e2b4` (computed 2026-12-18) |
 | Galaxy S26 Ultra | MobiInfer / Hexagon model pack used by Mobile chat UI | See `galaxy-s26-ultra/packages/` and CREDITS.md (ModelScope `fengerhu1` Hexagon Q2_K pack) | not recorded | not recorded |
 
+## Model A Hybrid 2-Bit / 3-Bit Quantization Recipe (`Qwen4-35B-A3B-hybrid-A`, 912 tensors, 23,963,013,344 bytes)
+
+Derived from Unsloth's `UD-IQ2_XXS` base (`apache-2.0` upstream Qwen4-35B-A3B) with selective precision upgrades on down-projections, shared experts, hyper-connections, and attention layers so 4 GB VRAM + 16 GB RAM hosts keep 2-bit streaming speed without 2-bit reasoning collapse:
+
+| Tensor Class | Quantization Mix (count) | Role |
+|---|---|---|
+| `ffn_down_exps.weight` | `IQ3_XXS` (29), `IQ2_XS` (9), `IQ2_S` (2), `Q4_K` (1) | Routed MoE down-projections (mostly 3-bit) |
+| `ffn_gate_exps.weight` / `ffn_up_exps.weight` | `IQ2_XXS` (24), `IQ2_XS` (8), `IQ2_S` (8), `Q4_K` (1) each | Routed MoE gate/up projections |
+| `ffn_{down,gate,up}_shexp.weight` | `Q8_0` (40), `Q4_K` (1) each | Always-active shared experts |
+| `hc_{attn,ffn}_{up,down_inject}.weight` | `Q8_0` (40–41), `Q4_K` (1) | Hyper-connection stream projections |
+| `attn_{q,k,v,output}.weight`, `ssm_out.weight` | `Q6_K` (10 / 30), `Q4_K` (1) | Attention & DeltaNet output projections |
+| `attn_qkv_gate.weight`, `ssm_beta_alpha.weight` | `Q4_K` (30), `Q8_0` (30) | Attention/SSM gating |
+| `indexer.{k,q}_proj.weight`, `ple_{key,value}.weight` | `BF16` (11 / 1) | Sparse attention indexer & PLE keys/values |
+| `token_embd.weight`, `per_layer_token_embd.weight` | `IQ4_NL` (1 each, pinned CPU) | Token & per-layer embeddings |
+| `output.weight` | `Q5_K` (1) | LM output head |
+| Norms, routers, biases | `F32` (335), `F16` (1 `ple_conv1d`) | Full-precision routing & stability |
+
 ## Engine binaries
 
 - ASUS: official `ggml-org/llama.cpp` release **b13435** (commit `0c93da0d7`), Windows CUDA 12.4 build. The notes record that the downloaded zips were SHA-256 checked against the release page. Download: https://github.com/ggml-org/llama.cpp/releases/tag/b13435
