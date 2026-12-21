@@ -5,6 +5,12 @@
 
 This repository holds the launchers, engine wrappers, agent harnesses, benchmarks and measurement notes built to run large local AI models quickly on three everyday consumer devices: an ASUS laptop with a 4 GB graphics card, an 8 GB MacBook Neo, and a Galaxy S26 Ultra phone.
 
+### Companion Repositories
+- **C++17 Portable Neural KV Continuity (4 GB VRAM, 128K Context, In-Place FWHT):** [DrackonKnight/Omega-Continuity](https://github.com/DrackonKnight/Omega-Continuity)
+- **Zero-Backprop Cross-Family KV Cache Transfer (Standalone Whitepaper + Benchmarks):** [DrackonKnight/zero-backprop-cross-family-kv](https://github.com/DrackonKnight/zero-backprop-cross-family-kv)
+- **LLM ECU & Dyno (Telemetry, OBD-II Watchdog, Surgical MoE Quantization Showcase):** [DrackonKnight/llm-ecu-dyno](https://github.com/DrackonKnight/llm-ecu-dyno)
+- **Model A Hybrid 2-Bit/3-Bit GGUF Weights (Hugging Face):** [DrackonKnight/Qwen4-35B-A3B-Hybrid-IQ2_XXS-IQ3-GGUF](https://huggingface.co/DrackonKnight/Qwen4-35B-A3B-Hybrid-IQ2_XXS-IQ3-GGUF)
+
 ## Start here
 
 ### Which folder matches which hardware
@@ -44,7 +50,7 @@ Every number below comes from the measurement log in [`shared/OVERNIGHT_SPRINT_L
 | Device | Model | Speed (tok/s) | Conditions |
 |---|---|---|---|
 | ASUS laptop, RTX 3050 Ti 4 GB, 16 GB RAM | Model A: Qwen4-35B-A3B "hybrid-A" GGUF (`23.963 GB` on disk), all 8 experts active per token (k=8) | **29.06 warm bare-engine mean** decode (**~23.5 median** sustained 12-turn growing history, `17.42–26.46` range); `292.7 tok/s` 5.7k-token prefill; zero WDDM spill | Promoted **C15** (`llama.cpp b13435`): `-ngl 99 -cmoe`, per-layer/token embeddings on CPU, `--load-mode dio --lazy-mode on`, `--moe-cache-mib 960 --moe-cache-cpu-share 0.40`, `16,384` ctx, `q8_0/q4_0` KV, MTP-3 (`--spec-draft-n-max 3 --spec-draft-n-ubatch 96`), `--no-mmproj-offload`, strict thinking-off. `~362–441 MiB` VRAM free (`~1,731 MiB` dense + `960 MiB` hot-expert shelf + `~132 MiB` KV + `~674 MiB` workspace). |
-| ASUS laptop, RTX 3050 Ti 4 GB, 16 GB RAM | Model B: abliterated Qwen4-35B-A3B UD-IQ2_XS GGUF (`24.474 GB` across 2 shards), k=8 | **28.34 warm bare-engine mean** decode (`29.32` median, `33.69` max); `278.22 tok/s` 5.3k-token prefill | Promoted **C15** shape (`llama.cpp b13435`): same flags as Model A except `--moe-cache-mib 832` (`832 -> 960` gated A-B-A transfer staged), strict thinking-off. `382–386 MiB` VRAM free. |
+| ASUS laptop, RTX 3050 Ti 4 GB, 16 GB RAM | Model B: abliterated Qwen4-35B-A3B **ECU-Guided Surgical Hybrid** GGUF (`23.756 GB` single file, `-718 MB` vs. 2-shard `UD-IQ2_XS`), k=8 | **29.32–30.12 full-harness mean** decode (**39.31 peak** across 48 consecutive tool-calling turns up to 12.6k ctx); **270.5–307.8 tok/s** mean prefill (`334.4` peak); **`89.31%` KV prefix reuse** (up from `16.4%`) | Promoted **2026-12-20** (`llama.cpp b13435`): `--moe-cache-mib 832 --spec-draft-n-ubatch 96`, surgical precision map (protected outer `L0–L5`/`L33–L40`, loud spikes `L10,L14,L22,L25`, all `ffn_down_exps`/`shexp`/`hc_*`; compressed 46 quiet middle `ffn_gate/up_exps` to `IQ2_XXS`), static prefix-cache head, strict thinking-off. **`377 MiB` boot / `295 MiB` post-stress VRAM free** (zero OOMs, zero crashes). |
 | MacBook Neo, A18 Pro, 8 GB | Qwen3.5-4B (Heretic 2.0, MLX 4-bit) + Qwen3.5-0.8B draft model | **21.54–33.06** decode: 23.93 average greedy (peak 33.06 on JSON output), 21.54 average at temperature 0.6 (peak 27.97) | Speculative decoding with prefix-cache checkpointing, MLX. Server memory 1.84–1.93 GB. Free-form prose is slower: 16.30 greedy / 15.67 at temperature 0.6. Warm time to first token on a repeated 2.1k-token system prompt: 0.486 s. Quality check 5/5. |
 | Galaxy S26 Ultra | Mobile chat UI chat (model runtime on the phone) | **4.48 end to end**, first (cold) turn; 5.44 on the warm second turn | End-to-end speed through the phone web UI (`:8092/api/chat`), including prompt processing and UI overhead, so it is lower than raw decode speed. Up from 3.66 cold (+22.4%) after slimming the system prompt. A long 600-token answer completed in 112.31 s where it previously timed out. |
 
